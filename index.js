@@ -8,7 +8,6 @@ import chalk from 'chalk';
 // CONFIG
 const config = get_config();
 const phrases = get_phases();
-console.log(phrases);
 
 if (config === false) {
     process.exit();
