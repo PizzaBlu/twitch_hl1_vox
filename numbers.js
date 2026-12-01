@@ -1,46 +1,99 @@
-var ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-var tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-var teens = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 
-function convert_millions(num) {
-  if (num >= 1000000) {
-    return convert_millions(Math.floor(num / 1000000)) + " million " + convert_thousands(num % 1000000);
-  } else {
-    return convert_thousands(num);
-  }
-}
-
-function convert_thousands(num) {
-    if (num >= 1000) {
-        return convert_hundreds(Math.floor(num / 1000)) + " thousand " + convert_hundreds(num % 1000);
-    } else {
-        return convert_hundreds(num);
-    }
-}
+const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const teens = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
 
 function convert_hundreds(num) {
-  if (num > 99) {
-    return ones[Math.floor(num / 100)] + " " + convert_tens(num % 100);
-  } else {
-    return convert_tens(num);
+  const result = [];
+
+  if (num >= 100) {
+    result.push(ones[Math.floor(num / 100)], 'hundred');
+    num %= 100;
   }
+
+  if (num >= 20) {
+    result.push(tens[Math.floor(num / 10)]);
+      num %= 10;
+  } else if (num >= 10) {
+    result.push(teens[num - 10]);
+    return result.join(' ');
+  }
+
+  if (num > 0) {
+    result.push(ones[num]);
+  }
+
+  return result.join(' ');
 }
 
-function convert_tens(num) {
-    if (num < 10) return ones[num];
-    else if (num >= 10 && num < 20) return teens[num - 10];
-    else {
-        return tens[Math.floor(num / 10)] + " " + ones[num % 10];
+function convert_number(num) {
+  if (num === 0) return 'zero';
+
+  if (num >= 1e9) {
+    return String(num).split('').map(digit => ones[Number(digit)] || 'zero').join(' ');
+  }
+
+  const units = [
+    [1e6, 'million'],
+    [1e3, 'thousand'],
+    [1, '']
+  ];
+
+  const result = [];
+
+  for (const [value, name] of units) {
+    const part = Math.floor(num / value);
+
+    if (part > 0) {
+      result.push(convert_hundreds(part));
+
+      if (name) result.push(name);
+
+      num %= value;
     }
+  }
+
+  return result.join(' ');
 }
 
 export function convert_words(num) {
-  if (num == 0) return "zero";
-  else return convert_millions(num);
+  if (!Number.isSafeInteger(num) || num < 0) {
+    throw new RangeError('Expected a non-negative safe integer');
+  }
+
+  return convert_number(num);
 }
 
 export function from_string(str) {
-    const num = parseInt(str);
-    if (num) return convert_words(num).split(' ');
+  str == str.trim();
+  if (str.length === 0 || str === '.' || str === ',') return str;
+
+  const num = Number(str);
+
+  if (!Number.isFinite(num)) {
     return str;
+  }
+
+  const negative = num < 0;
+  const absolute = Math.abs(num);
+
+  const [integer, decimal] = String(absolute).split('.');
+
+  const result = [];
+
+  result.push(...convert_words(Number(integer)).split(' '));
+
+  if (decimal !== undefined) {
+    result.push('point');
+
+    for (const digit of decimal) {
+      result.push(ones[Number(digit)]);
+    }
+  }
+
+  if (negative) {
+    result.push('under', 'zero');
+  }
+
+  return result;
 }
