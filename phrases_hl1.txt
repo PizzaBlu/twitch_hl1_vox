@@ -28,3 +28,17 @@ bloop hydro plant now operating at sixty percent
 bloop black mesa topside temperature is ninety three degrees
 bloop launch officer reports alpha satellite deploy is nominal
 bloop attention report any security violation to administration sub level one
+bizwarn bizwarn bizwarn warning high energy detonation detected in materials lab
+buzwarn attention security personnel to sector c immediately
+buzwarn warning unauthorized biological forms detected in coolant maintenance area
+bizwarn bizwarn bizwarn any damage control team to sector c immediately
+buzwarn warning sector c elevator failure do not use
+buzwarn attention sector c science personnel evacuate area immediately
+bizwarn bizwarn bizwarn warning anomalous energy field detected in administration center
+deeoo deeoo attention any sector c science personnel please report status
+deeoo deeoo attention sector c science personnel please report status immediately
+deeoo deeoo security officer reports men down in sector d medical help required
+deeoo deeoo launch control train activity detected
+buzwarn buzwarn medical team to sector e echo team squad failed to reach checkpoint
+deeoo deeoo satellite rocket loading bay reports status green
+buzwarn buzwarn alert military personnel authorized to prosecute gordon freeman with extreme force
