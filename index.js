@@ -88,6 +88,7 @@ async function send(message) {
     }
 }
 
+const phases_history = ['','','','',''];
 function preprocess(message) {
     let msg = message.toLowerCase();
     let parts = msg.split(' ');
@@ -96,7 +97,13 @@ function preprocess(message) {
     if (command != config.COMMAND) return "";
     msg = parts.join(' ');
 
-    if (parts[0] == 'random') msg = phrases[Math.floor(Math.random() * phrases.length)];
+    if (parts[0] == 'random') {
+        do {
+            msg = phrases[Math.floor(Math.random() * phrases.length)];
+        } while (phases_history.includes(msg));
+        phases_history.shift();
+        phases_history.push(msg);
+    }
 
     for (const [target, ...words] of replace_words) {
         for (const word of words) {
@@ -124,14 +131,18 @@ client.on('message', (channel, tags, message, self) => {
     const user = tags.username;
     const display_name = tags['display-name'];
     const irc = `${msg} (${display_name})`;
-    if (msg.length === 0) return;
 
-    if (config.REJECT_CHARS.split('').some(s=>msg.includes(s))) {
-        console.log(chalk.yellow('igonring message with symbols:'), irc);
-        return;
+    // reject conditions
+    {
+        if (msg.length === 0) return;
+
+        if (config.REJECT_CHARS.split('').some(s=>msg.includes(s))) {
+            console.log(chalk.yellow('igonring message with symbols:'), irc);
+            return;
+        }
+
+        if (!(user in user_last)) user_last[user] = 0;
     }
-
-    if (!(user in user_last)) user_last[user] = 0;
 
     const parts = msg.split(' ');
     if (parts.every(word=>Object.keys(vox_words).includes(word))) {

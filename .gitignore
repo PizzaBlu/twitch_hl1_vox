@@ -1,6 +1,7 @@
 # config
 config.ini
 phrases.txt
+phrases_custom.txt
 
 # Logs
 logs

@@ -2,8 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import ini from 'ini';
 
+import { fileURLToPath } from 'node:url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export function get_config() {
-    const CONFIG_PATH = path.join(process.cwd(), 'config.ini');
+    const CONFIG_PATH = path.join(__dirname, 'config.ini');
     const defaultConfig = {
         CHANNEL: '',
         PATH: '',
@@ -40,28 +44,22 @@ export function get_config() {
 }
 
 export function get_phases() {
-    const default_phrases = `# half life 1
+    const default_phrases = '# custom phrases';
 
-!?! agent coomer report to topside tactical operations center,
-!! unauthorized biological forms detected in sector c,
-!?! emergency cleanup team to biological waste processing plant,
-maintenance team yellow, please service relay 394,
-!! !! primary Antenna failure detected,
-!!! !!! !!! cross dimensional portal device power level is 120 percent,
-!!! !!! !!! . lambda complex personnel, primary core activated,
-!! !! message for gordon freeman, you will not escape this time,
-!!! !!! radiation leak detected in primary antenna area,
-5,. 4,. 3,. 2,. 1,. lockout activated,
-!! !! . attention. black mesa announcement system now under military command`;
+    const HL1_PHRASES_PATH = path.join(__dirname, 'phrases_hl1.txt');
+    const CUSTOM_PHRASES_PATH = path.join(__dirname, 'phrases_custom.txt');
 
-    const PHRASES_PATH = path.join(process.cwd(), 'phrases.txt');
-    if (!fs.existsSync(PHRASES_PATH)) {
-        fs.writeFileSync(PHRASES_PATH, default_phrases);
+    if (!fs.existsSync(CUSTOM_PHRASES_PATH)) {
+        fs.writeFileSync(CUSTOM_PHRASES_PATH, default_phrases);
         console.log('');
         console.log('created phrases.txt')
         console.log('');
     }
 
-    const phrases = fs.readFileSync(PHRASES_PATH, 'utf-8');
+    let phrases = [
+        fs.readFileSync(HL1_PHRASES_PATH, 'utf-8'),
+        fs.readFileSync(CUSTOM_PHRASES_PATH, 'utf-8'),
+    ].join('\n');
+
     return phrases.split(/\r\n|\n|\r/).filter(s=>s.length>0 && !s.startsWith('#'));
 }
