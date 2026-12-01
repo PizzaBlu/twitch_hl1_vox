@@ -1,5 +1,5 @@
 import tmi from 'tmi.js';
-import {get_config} from './config.js';
+import {get_config, get_phases} from './config.js';
 import {get_vox_words} from './files.js';
 import {OBSQueue} from './obs.js';
 import {from_string} from './numbers.js';
@@ -7,9 +7,36 @@ import chalk from 'chalk';
 
 // CONFIG
 const config = get_config();
+const phrases = get_phases();
+console.log(phrases);
+
 if (config === false) {
     process.exit();
 }
+
+// WORD REPLACEMENT
+const replace_patterns = [
+    [' _comma',     ','],
+    [' _period',    /(?<!\d)\.(?!\d)/g],
+];
+
+const replace_words = [
+    ['bizwarn',    '!!!', 'biz', 'bizz', 'wee'],
+    ['buzwarn',    '!!', 'buz', 'buzz', 'buzzer'],
+
+    ['deeoo',      '???', '!??', '?!!', '??!', '!!?'],
+    ['dadeda',     '!?!', '?!?'],
+
+    ['doop',       '??', 'boop'],
+    ['bloop',      '!?',  '?!'],
+    
+    ['3.14159',         'pi'],
+    ['gordon freeman',  'gf'],
+    ['biological',      'bio'],
+    ['biohazard',       'biohaz'],
+    ['containment',     'contain'],
+    ['environment',     'env'],
+];
 
 let last = 0;
 const user_last = {};
@@ -44,7 +71,7 @@ if (login) {
         username: config.USERNAME,
         password: config.PASSWORD,
     }
-    tmi_conf.optoins = {debug:true};
+    tmi_conf.options = {debug:true};
 }
 
 const client = new tmi.Client(tmi_conf);
@@ -62,35 +89,52 @@ async function send(message) {
     }
 }
 
+function preprocess(message) {
+    let msg = message.toLowerCase();
+    let parts = msg.split(' ');
+
+    const command = parts.shift();
+    if (command != config.COMMAND) return "";
+    msg = parts.join(' ');
+
+    if (parts[0] == 'random') msg = phrases[Math.floor(Math.random() * phrases.length)];
+
+    for (const [target, ...words] of replace_words) {
+        for (const word of words) {
+            const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            msg = msg.replace(new RegExp(`(?<!\\S)${escaped}(?!\\S)`, 'g'), target);
+        }
+    }
+    for (const [target, ...patterns] of replace_patterns) {
+        for (const pattern of patterns) msg = msg.replaceAll(pattern, target);
+    }
+
+    return msg
+        .split(' ')
+        .flatMap(from_string)
+        .filter(x=>String(x).length>0)
+        .join(' ');
+}
+
 client.on('message', (channel, tags, message, self) => {
     if (self) return;
 
-    let parts = message
-        .replaceAll(',', ' _comma')
-        .replaceAll('.', ' _period')
-        .toLowerCase()
-        .split(' ')
-        ;
-    const command = parts.shift();
-    if (command != config.COMMAND) return;
+    if (!message.startsWith(config.COMMAND)) return;
 
-    parts = parts
-        .flatMap(from_string)
-        .filter(x=>String(x).length>0)
-        ;
-
-    const rest = parts.join(' ');
+    const msg = preprocess(message);
     const user = tags.username;
     const display_name = tags['display-name'];
-    const irc = `${rest} (${display_name})`;
+    const irc = `${msg} (${display_name})`;
+    if (msg.length === 0) return;
 
-    if (config.REJECT_CHARS.split('').some(s=>rest.includes(s))) {
+    if (config.REJECT_CHARS.split('').some(s=>msg.includes(s))) {
         console.log(chalk.yellow('igonring message with symbols:'), irc);
         return;
     }
 
     if (!(user in user_last)) user_last[user] = 0;
 
+    const parts = msg.split(' ');
     if (parts.every(word=>Object.keys(vox_words).includes(word))) {
         if (Date.now()-user_last[user] < config.USER_COOLDOWN) {
             console.log(chalk.yellow('skipped due to user cooldown:'), irc);

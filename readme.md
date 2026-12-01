@@ -36,7 +36,7 @@ CHANNEL         | your twitch channel name          |
 PATH            | location of vox audio files       |
 COMMAND         | command prefix                    | `!vox`
 COOLDOWN        | how often vox can be used         | `10000`
-BLACKLIST       | banned words                      | `vox_login`
+BLACKLIST       | banned words (comma seperated)    | `vox_login`
 OBS_SOURCE_NAME | source to play audio files from   | `hl1_vox`
 OBS_TEXT_SOURCE_NAME | text source to write words to | `hl1_vox_text`
 OBS_HOST        | obs websocket server address      | `ws://127.0.0.1:4455`
